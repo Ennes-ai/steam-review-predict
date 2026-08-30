@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS developers (
 --* publishers tablosu
 CREATE TABLE IF NOT EXISTS publishers (
     publisher_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    publisher_name VARCHAR(255)
+    publisher_name VARCHAR(255) UNIQUE NOT NULL
 );
 --* games tablosu
 CREATE TABLE IF NOT EXISTS games (
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS games (
     name VARCHAR(255) NOT NULL,
     release_date DATE,
     is_free BOOL,
-    initial_price INTEGER,
+    initial_price INTEGER,  -- cent cinsinden (1999 = $19.99)
     required_age INTEGER,
     developer_id INTEGER REFERENCES developers(developer_id),
     publisher_id INTEGER REFERENCES publishers(publisher_id)
