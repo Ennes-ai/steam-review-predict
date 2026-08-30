@@ -74,16 +74,39 @@ def set_games(game_list, cur, dev_lookup, pub_lookup):
         """,
         rows
     )
-        
+            
+def set_review_stats(game_list,cur,snapshot_date):
+    rows = []
+    for game in game_list:
+            rows.append((
+                game["appid"],
+                game["positive"],
+                game["negative"],
+                game["owners_low"],
+                game["owners_high"],
+                snapshot_date
+            ))
+    
+    cur.executemany(
+            """
+            INSERT INTO review_stats (appid, positive, negative, owners_low, owners_high, snapshot_date)
+            VALUES (%s, %s, %s, %s, %s,%s)
+            ON CONFLICT (appid, snapshot_date) DO NOTHING
+            """,
+            rows
+        )
 if __name__ == "__main__":
     isTrue =  load_dotenv()
     if isTrue:
-        game_list = games().liste
+        game_obj = games()
+        game_list = game_obj.liste
+        snapshot = game_obj.get_snapshot_date()
         with connect_database() as conn:
             with conn.cursor() as cur:
                 dev_lookup = set_developers(game_list, cur, "developer", "developers", "developer_name", "developer_id")
                 pub_lookup = set_developers(game_list, cur, "publisher", "publishers", "publisher_name", "publisher_id")
                 set_games(game_list,cur,dev_lookup,pub_lookup)
+                set_review_stats(game_list,cur,snapshot)
         
     else:
         raise(ValueError("env is not loaded"))

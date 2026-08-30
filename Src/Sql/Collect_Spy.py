@@ -6,7 +6,7 @@ from pathlib import Path
 import time
 from collections import Counter
 from collections import defaultdict
-
+from datetime import date
 
 
 
@@ -59,8 +59,8 @@ class games():
                     
             if dic["owners"] is not None:
                 owner_min , owner_max = self.parse_owners(dic["owners"])
-                dic["owner_min"] = owner_min
-                dic["owner_max"] = owner_max
+                dic["owners_low"] = owner_min
+                dic["owners_high"] = owner_max
 
             
             dic["developer"] = clean_row(dic["developer"])
@@ -95,6 +95,10 @@ class games():
                 liste.append(item)
 
         return liste
+    
+    def get_snapshot_date(self):
+        files = sorted(Path("data/raw").glob("spy_page_*.json"))
+        return date.fromtimestamp(files[0].stat().st_mtime)
 
 if __name__ == "__main__":
     liste = games(url = "https://steamspy.com/api.php", start_page=3 , end_page=50)
