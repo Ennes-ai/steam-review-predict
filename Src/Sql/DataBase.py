@@ -7,6 +7,7 @@ from Collect_Spy import games
 
 
 def connect_database():
+    load_dotenv()
     return psycopg.connect(
         host=os.getenv("DB_HOST"),
         port=os.getenv("DB_PORT"),
@@ -14,7 +15,98 @@ def connect_database():
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),) 
 
-        
+def update_games_release_date(game_list, cur = None) -> bool:
+    try:
+        if not cur:
+            with connect_database() as conn:
+                with conn.cursor() as cur:
+                    query = sql.SQL("""
+                            UPDATE games SET release_date = %s WHERE appid = %s
+                        """)
+                        
+                    cur.executemany(    
+                            query,
+                            list(game_list)
+                        )
+                    return cur.rowcount > 0
+        else:
+            query = sql.SQL("""
+                UPDATE games SET release_date = %s WHERE appid = %s
+                            """)
+                                    
+            cur.executemany(    
+                query,
+                list(game_list) 
+                        )
+            return cur.rowcount > 0
+    except Exception as e:
+        print(f"Error inserting genres: {e}")
+        raise
+
+def set_game_genres(genre_set : set, cur = None)-> bool:
+    try:
+        if not cur:
+            with connect_database() as conn:
+                with conn.cursor() as cur:
+                    query = sql.SQL("""
+                        INSERT INTO game_genres (appid, genre_id)
+                        VALUES (%s, %s)
+                        ON CONFLICT (genre_id,appid) DO NOTHING
+                    """)
+                    
+                    cur.executemany(    
+                        query,
+                        list(genre_set)
+                    )
+                    return cur.rowcount > 0
+        else:
+            query = sql.SQL("""
+                INSERT INTO genres (appid, genre_id)
+                VALUES (%s, %s)
+                ON CONFLICT (genre_id,appid) DO NOTHING
+            """)
+            
+            cur.executemany(
+                query,
+                list(genre_set)
+            )
+            return cur.rowcount > 0
+    except Exception as e:
+        print(f"Error inserting genres: {e}")
+        raise
+
+
+def set_genres(genre_set : set, cur = None)-> bool:
+    try:
+        if not cur:
+            with connect_database() as conn:
+                with conn.cursor() as cur:
+                    query = sql.SQL("""
+                        INSERT INTO genres (genre_id, genre_name)
+                        VALUES (%s, %s)
+                        ON CONFLICT (genre_id) DO NOTHING
+                    """)
+                    
+                    cur.executemany(
+                        query,
+                        list(genre_set)
+                    )
+                    return cur.rowcount > 0
+        else:
+            query = sql.SQL("""
+                INSERT INTO genres (genre_id, genre_name)
+                VALUES (%s, %s)
+                ON CONFLICT (genre_id) DO NOTHING
+            """)
+            
+            cur.executemany(
+                query,
+                list(genre_set)
+            )
+            return cur.rowcount > 0
+    except Exception as e:
+        print(f"Error inserting genres: {e}")
+        raise
 def set_developers(game_list , cur , column_name , table_name , name_col, id_col):
     lookup = set()
     
@@ -95,6 +187,9 @@ def set_review_stats(game_list,cur,snapshot_date):
             """,
             rows
         )
+    
+    
+    
 if __name__ == "__main__":
     isTrue =  load_dotenv()
     if isTrue:

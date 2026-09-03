@@ -1,5 +1,8 @@
 -- developers tablosu
-DROP TABLE IF EXISTS game_tags, game_genres, review_stats, tags, genres, games, publishers, developers CASCADE;
+-- DROP TABLE IF EXISTS game_tags, game_genres, review_stats, tags, genres, games, publishers, developers CASCADE;
+DROP TABLE IF EXISTS game_genres;
+DROP TABLE IF EXISTS genres;
+
 
 CREATE TABLE IF NOT EXISTS developers (
     developer_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -35,8 +38,8 @@ CREATE TABLE IF NOT EXISTS review_stats (
 );
 
 CREATE TABLE IF NOT EXISTS genres(
-    genre_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    genre_name VARCHAR(255) UNIQUE
+    genre_id INTEGER PRIMARY KEY,
+    genre_name VARCHAR(255) UNIQUEg
 );
 
 CREATE TABLE IF NOT EXISTS game_genres (

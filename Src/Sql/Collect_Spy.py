@@ -99,6 +99,9 @@ class games():
     def get_snapshot_date(self):
         files = sorted(Path("data/raw").glob("spy_page_*.json"))
         return date.fromtimestamp(files[0].stat().st_mtime)
+    
+    def  get_appid_list(self):
+            return [game["appid"] for game in self.liste if game["positive"] + game["negative"] >= 50]
 
 if __name__ == "__main__":
     liste = games(url = "https://steamspy.com/api.php", start_page=3 , end_page=50)

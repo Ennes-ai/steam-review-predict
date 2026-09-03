@@ -1,25 +1,28 @@
 import pandas as pd
 from pathlib import Path
 import json
+from collections import Counter
+import re
 
-all_games= {}
+files = list(Path("data/Store").glob("*.json"))
+print(len(files))
 
-files = sorted(Path("data/raw").glob("spy_page_*.json"))
-
+formats = Counter()
 for f in files:
-    with open(f, encoding="utf-8") as fh:
-        all_games.update(json.load(fh))
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if not d.get("success"):
+        continue
+    if d.get("release_date").get("coming_soon") is True:
+        formats["coming_soon"] += 1
+        
+    elif d.get("release_date").get("date") is None:
+        formats["None"] += 1
+        
+    elif d.get("release_date") is None:
+        formats["Relase_None"] += 1
+        
+    result = re.sub(r"\d","#" , d["release_date"].get("date",""))
+    formats[str(result)] += 1
 
-df = pd.DataFrame.from_dict(all_games, orient="index")
-print(f"Toplam oyun: {len(df)}")
-
-
-df["total_reviews"] = df["positive"] + df["negative"]
-print(f"50+ yorumu olan: {(df['total_reviews'] >= 50).sum()}")
-
-df["ratio"] = df["positive"] / df["total_reviews"]
-mask = df["total_reviews"] >= 50
-print(f"0.80 üstü oranı: {(df.loc[mask, 'ratio'] >= 0.80).mean():.2%}")
-
-print(df.head())
-print(df.isnull().sum())
+for k, v in formats.most_common(50):
+    print(v, k)
